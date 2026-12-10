@@ -1,4 +1,5 @@
 [![LogToLast MCP connector](https://glama.ai/mcp/connectors/com.logtolast/log-to-last-trading-journal-ai-coaching-mcp-server/badges/score.svg)](https://glama.ai/mcp/connectors/com.logtolast/log-to-last-trading-journal-ai-coaching-mcp-server)
+[![LogToLast/logtolast-mcp MCP server](https://glama.ai/mcp/servers/LogToLast/logtolast-mcp/badges/score.svg)](https://glama.ai/mcp/servers/LogToLast/logtolast-mcp)
 # logtolast-mcp
 Official Model Context Protocol (MCP) Server for LogToLast — Connect Anthropic Claude &amp; Cursor IDE to your live Tradovate, NinjaTrader &amp; MT5 Trading Journal, Playbook Rules, Tags, Notes &amp; Performance Analytics.
 
