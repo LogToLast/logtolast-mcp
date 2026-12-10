@@ -1,25 +1,24 @@
 [![LogToLast MCP connector](https://glama.ai/mcp/connectors/com.logtolast/log-to-last-trading-journal-ai-coaching-mcp-server/badges/score.svg)](https://glama.ai/mcp/connectors/com.logtolast/log-to-last-trading-journal-ai-coaching-mcp-server)
 [![LogToLast/logtolast-mcp MCP server](https://glama.ai/mcp/servers/LogToLast/logtolast-mcp/badges/score.svg)](https://glama.ai/mcp/servers/LogToLast/logtolast-mcp)
-# logtolast-mcp
-Official Model Context Protocol (MCP) Server for LogToLast — Connect Anthropic Claude &amp; Cursor IDE to your live Tradovate, NinjaTrader &amp; MT5 Trading Journal, Playbook Rules, Tags, Notes &amp; Performance Analytics.
 
 # 🧠 LogToLast MCP Server — AI Trading Journal, Playbook & Performance Analytics
 
-Official **Model Context Protocol (MCP)** server documentation and configuration guide for **[LogToLast](https://logtolast.com)** — the unified Prop & Live Trading Operating System for **Tradovate, NinjaTrader Brokerage, and MetaTrader 5 (MT5)** traders.
+Official open-source **Model Context Protocol (MCP)** stdio server (`index.js` + `Dockerfile`) for [LogToLast](https://logtolast.com) — the unified Prop & Live Trading Operating System for **Tradovate, NinjaTrader Brokerage, and MetaTrader 5 (MT5)** traders.
+
+Connect **Anthropic Claude Desktop**, **Cursor IDE**, **Windsurf**, or any MCP-compatible client to your live and historical trading telemetry with zero third-party npm dependencies.
 
 - **Official Platform:** [https://logtolast.com](https://logtolast.com)
 - **Platform Architecture & Features:** [https://logtolast.com/features](https://logtolast.com/features)
 - **Quantitative Prop Firm Directory (26+ Firms Audited):** [https://logtolast.com/funding-hub](https://logtolast.com/funding-hub)
-- **Hosted Streamable HTTP MCP Endpoint:** `https://logtolast.com/api/v1/mcp`
 - **AI & LLM Grounding Manifest:** [https://logtolast.com/llms.txt](https://logtolast.com/llms.txt) | [https://logtolast.com/llms-full.txt](https://logtolast.com/llms-full.txt)
 
 ---
 
 ## 🔍 What Does the LogToLast MCP Server Do?
 
-The **LogToLast MCP Server** allows traders to securely connect their own AI clients (**Anthropic Claude Desktop**, **Claude Web**, and **Cursor IDE**) directly to their live and historical trading journal data on [LogToLast.com](https://logtolast.com).
+This repository implements a lightweight Node.js (20+) MCP stdio server that bridges local AI clients directly to your authenticated [LogToLast.com](https://logtolast.com) trading account over JSON-RPC 2.0.
 
-Instead of manually exporting CSV files or copy-pasting trade logs into an AI chat, the MCP server gives Claude real-time, read-only access to your authenticated trading telemetry:
+Instead of manually exporting CSV files or copy-pasting trade logs into an AI chat, the MCP server exposes real-time, read-only access to your trading telemetry:
 
 1. **Quantitative Performance Summary:** Total Trades, Win Rate %, Profit Factor, Total Net PnL (after broker commissions and swap), Average Win vs. Average Loss, and master account scope.
 2. **Active Trading Playbook Rules:** Your configured session time windows (`time_start`, `time_end`), maximum daily trades, maximum daily loss limits, entry triggers, invalidation logic, and position sizing rules.
@@ -29,54 +28,86 @@ Instead of manually exporting CSV files or copy-pasting trade logs into an AI ch
 
 ---
 
-## ⚡ Quick Setup Guide (60 Seconds)
+## 🛠️ Implemented MCP Tools
 
-### Step 1: Get Your Personal MCP Credentials
+| Tool | Description | Parameters |
+|---|---|---|
+| `get_trading_context` | Retrieves quantitative performance summary, active Playbook risk rules, trader core memory, and recent trade execution logs. | `limit` *(integer, optional, default 60)* |
+| `get_trade_details` | Retrieves full forensic execution metadata, custom setup/emotion tags, and journal reflections for a specific trade. | `trade_id` *(string, required)* |
+
+---
+
+## ⚡ Installation & Setup
+
+### Step 1: Get Your Personal API Key
 1. Log into your account at **[LogToLast.com](https://logtolast.com)** (or start a **[14-Day Free Elite Trial](https://logtolast.com/register?plan=elite)** — no credit card required).
 2. Open **AI Coach Studio** and click **Claude / Cursor MCP** (`0 cr`).
-3. Copy your **mcp.json Config** / **Personal MCP API Key**, or use the **1-Click URL** for web connectors.
+3. Copy your **Personal MCP API Key**.
 
-### Step 2: Connect Your Client
+### Step 2: Run the MCP Server
 
-#### Option A — Cursor / Windsurf (`mcp.json`)
-Click **Copy mcp.json Config** inside the modal, or add this to `~/.cursor/mcp.json`:
+#### Option A — Run Locally from Source (Node.js 20+)
+
+Clone the repository (no `npm install` needed — zero external dependencies):
+
+```bash
+git clone [https://github.com/LogToLast/logtolast-mcp.git](https://github.com/LogToLast/logtolast-mcp.git)
+cd logtolast-mcp
+```
+
+Add the server to **Claude Desktop** (`claude_desktop_config.json`) or **Cursor / Windsurf** (`~/.cursor/mcp.json`):
 
 ```json
 {
   "mcpServers": {
     "logtolast": {
-      "url": "https://logtolast.com/api/v1/mcp",
-      "headers": {
-        "Authorization": "Bearer YOUR_PERSONAL_LOGTOLAST_MCP_KEY"
+      "command": "node",
+      "args": ["/absolute/path/to/logtolast-mcp/index.js"],
+      "env": {
+        "LOGTOLAST_API_KEY": "YOUR_PERSONAL_LOGTOLAST_MCP_KEY"
       }
     }
   }
 }
 ```
 
-#### Option B — Claude Web & Claude Desktop (`Settings → Connectors`)
-1. Open **Settings → Connectors → Add custom connector** in Claude.
-2. Paste your **1-Click URL** from the **Claude Web Fallback** box (`https://logtolast.com/api/v1/mcp?token=YOUR_PERSONAL_LOGTOLAST_MCP_KEY`).
+#### Option B — Run via Docker
 
-#### Option C — Claude Desktop Local Config (`claude_desktop_config.json`)
-If you prefer configuring via `claude_desktop_config.json`, use `mcp-remote`:
+Build the included `Dockerfile`:
+
+```bash
+docker build -t logtolast-mcp .
+```
+
+Configure in **Claude Desktop** or **Cursor**:
 
 ```json
 {
   "mcpServers": {
     "logtolast": {
-      "command": "npx",
+      "command": "docker",
       "args": [
-        "-y",
-        "mcp-remote",
-        "https://logtolast.com/api/v1/mcp",
-        "--header",
-        "Authorization: Bearer YOUR_PERSONAL_LOGTOLAST_MCP_KEY"
-      ]
+        "run",
+        "-i",
+        "--rm",
+        "-e",
+        "LOGTOLAST_API_KEY",
+        "logtolast-mcp"
+      ],
+      "env": {
+        "LOGTOLAST_API_KEY": "YOUR_PERSONAL_LOGTOLAST_MCP_KEY"
+      }
     }
   }
 }
 ```
+
+### Environment Variables
+
+| Variable | Required | Description |
+|---|---|---|
+| `LOGTOLAST_API_KEY` | Yes (for live data) | Your personal Bearer API key from LogToLast AI Coach Studio. |
+| `LOGTOLAST_MCP_URL` | No | Upstream LogToLast API endpoint (defaults to `https://logtolast.com/api/v1/mcp`). |
 
 ---
 
@@ -103,4 +134,5 @@ Once connected, you can query your live trading data naturally:
 ---
 
 ## 📄 License
-Documentation released under the MIT License. Platform powered by **LogToLast LLC** (Sheridan, Wyoming, USA).
+
+This MCP server implementation is open-source software released under the MIT License (see [LICENSE](./LICENSE)). Platform powered by **LogToLast LLC** (Sheridan, Wyoming, USA).
