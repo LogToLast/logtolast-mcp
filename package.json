@@ -1,0 +1,30 @@
+{
+  "name": "logtolast-mcp",
+  "version": "1.0.0",
+  "description": "Official Model Context Protocol (MCP) stdio bridge for LogToLast AI Trading Journal, Playbook & Performance Analytics.",
+  "type": "module",
+  "main": "index.js",
+  "bin": {
+    "logtolast-mcp": "./index.js"
+  },
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LogToLast/logtolast-mcp.git"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "trading-journal",
+    "logtolast",
+    "tradovate",
+    "ninjatrader",
+    "mt5"
+  ],
+  "license": "MIT"
+}
