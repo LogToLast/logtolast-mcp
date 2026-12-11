@@ -14,16 +14,28 @@ const FALLBACK_TOOLS = [
   {
     name: "get_trading_context",
     description:
-      "Retrieve LogToLast quantitative performance summary, active Playbook risk rules, trader core memory, and recent trade execution logs.",
+      "Default entry-point tool to retrieve a read-only snapshot of the trader's authenticated LogToLast account: (1) quantitative performance summary (win rate, profit factor, net PnL, average win/loss), (2) active Playbook risk and session rules, (3) persistent trader core memory and strategy notes, and (4) the most recent trade executions ordered newest-first. Use this tool first for portfolio-wide audits, rule-compliance checks, or scanning recent trades; use get_trade_details instead when inspecting full forensic metadata and journal reflections for a single specific trade_id. Safe, read-only, idempotent operation that never modifies trades or account state.",
     inputSchema: {
       type: "object",
       properties: {
         limit: {
           type: "integer",
-          description: "Maximum number of recent trade executions to return (default 60).",
-        },
+          minimum: 1,
+          maximum: 60,
+          default: 60,
+          description:
+            "Maximum number of recent trade executions to return (1–60, defaults to 60, ordered newest-first)."
+        }
       },
+      additionalProperties: false
     },
+    annotations: {
+      title: "Get Trading Context & Journal Summary",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false
+    }
   },
   {
     name: "get_trade_details",
